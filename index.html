@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1024">
+    <title>Quiz Logika Percabangan</title>
+    <style>
+        body {
+            background-color: #ffffff;
+            font-family: sans-serif;
+            color: #333333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .header-title {
+            font-size: 1.875rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header-desc {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .question-card {
+            border: 1px solid #cccccc;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+
+        .question-text {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .option-label input {
+            margin-right: 10px;
+            margin-top: 3px;
+        }
+
+        .option-text {
+            display: inline-block;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        .btn-submit {
+            background-color: #2563eb;
+            color: #ffffff;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: #1d4ed8;
+        }
+
+        .app-block-control {
+            background-color: #d97706;
+            color: white;
+            padding: 15px;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            border-bottom-left-radius: 4px;
+            border-left: 10px solid #b45309;
+            font-family: monospace;
+            font-size: 1rem;
+            width: fit-content;
+            margin: 15px 0;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .app-block-gear {
+            position: absolute;
+            top: 10px;
+            left: -20px;
+            background-color: white;
+            color: #d97706;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2px;
+            font-weight: bold;
+            border: 1px solid #b45309;
+        }
+
+        .app-block-logic {
+            background-color: #16a34a;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid #14532d;
+            margin-left: 5px;
+        }
+
+        .app-block-math {
+            background-color: #2563eb;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid #1e3a8a;
+            margin-left: 5px;
+        }
+
+        .app-block-text {
+            background-color: #db2777;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            border-left: 4px solid #9d174d;
+        }
+
+        .app-block-var {
+            background-color: #f97316;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 100px;
+            display: inline-block;
+        }
+
+        .app-block-inner {
+            margin-top: 10px;
+            margin-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .app-block-action {
+            background-color: #0d9488;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            display: inline-block;
+            border-left: 4px solid #0f766e;
+            min-width: 150px;
+        }
+
+        .app-block-label {
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .jumping-bunny,
+        .walking-bunny {
+            position: fixed;
+            width: 55px;
+            height: 65px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: bottom center;
+            z-index: 100;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .jumping-bunny {
+            bottom: 0;
+            left: 85%;
+            animation: gerakLompat 1.2s cubic-bezier(0.28, 0.84, 0.42, 1) infinite, gantiGambarLompat 1.2s infinite;
+        }
+
+        .walking-bunny {
+            bottom: 0;
+            left: 70%;
+            animation: patroliKanan 6s linear infinite, gantiKakiJalan 0.3s infinite;
+        }
+
+        @keyframes gerakLompat {
+
+            0%,
+            15% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-35px);
+            }
+
+            85%,
+            100% {
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gantiGambarLompat {
+
+            0%,
+            14% {
+                background-image: url('images/bunny1_ready.png');
+            }
+
+            15%,
+            84% {
+                background-image: url('images/bunny1_jump.png');
+            }
+
+            85%,
+            100% {
+                background-image: url('images/bunny1_ready.png');
+            }
+        }
+
+        @keyframes patroliKanan {
+            0% {
+                transform: translateX(0) scaleX(1);
+            }
+
+            48% {
+                transform: translateX(60px) scaleX(1);
+            }
+
+            50% {
+                transform: translateX(60px) scaleX(-1);
+            }
+
+            98% {
+                transform: translateX(0) scaleX(-1);
+            }
+
+            100% {
+                transform: translateX(0) scaleX(1);
+            }
+        }
+
+        @keyframes gantiKakiJalan {
+
+            0%,
+            49% {
+                background-image: url('images/bunny2_walk1.png');
+            }
+
+            50%,
+            100% {
+                background-image: url('images/bunny2_walk2.png');
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1 class="header-title">Quiz: Logika Percabangan Ganda dan Banyak Kondisi</h1>
+        <p class="header-desc">Jawablah 20 pertanyaan di bawah ini dengan tepat. Pilih opsi yang tersedia, centang kotak
+            yang sesuai, atau ketik jawaban singkat Anda.</p>
+
+        <form onsubmit="event.preventDefault();">
+
+            <div class="question-card">
+                <p class="question-text">1. Apa fungsi utama dari logika percabangan ganda (IF-THEN-ELSE) dalam
+                    pemrograman?</p>
+                <label class="option-label"><input type="radio" name="q1" value="A"><span class="option-text">A.
+                        Mengeksekusi kode secara berulang-ulang tanpa henti.</span></label>
+                <label class="option-label"><input type="radio" name="q1" value="B"><span class="option-text">B.
+                        Mengecek satu syarat tetapi memiliki dua kemungkinan hasil yang berbeda.</span></label>
+                <label class="option-label"><input type="radio" name="q1" value="C"><span class="option-text">C. Hanya
+                        mengecek satu kondisi dan hanya memiliki satu hasil.</span></label>
+                <label class="option-label"><input type="radio" name="q1" value="D"><span class="option-text">D.
+                        Menyimpan data dalam jumlah besar.</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">2. Pada pembuatan flowchart, simbol bangun datar apa yang digunakan untuk
+                    menggambarkan sebuah Keputusan (Decision)?</p>
+                <input type="text" name="q2" class="text-input" placeholder="Tuliskan nama bangun datar...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">3. Manakah dari pernyataan berikut yang merupakan analogi dari logika
+                    percabangan ganda?</p>
+                <label class="option-label"><input type="checkbox" name="q3" value="A"><span class="option-text">A. Jika
+                        hari ini hujan, maka saya akan membawa payung. Jika tidak, saya akan membawa
+                        topi.</span></label>
+                <label class="option-label"><input type="checkbox" name="q3" value="B"><span class="option-text">B. Saya
+                        bangun tidur, mandi, lalu berangkat ke sekolah secara berurutan.</span></label>
+                <label class="option-label"><input type="checkbox" name="q3" value="C"><span class="option-text">C. Jika
+                        umur di bawah 13 tahun, maka harga tiket bioskop 25.000. Jika umur di atas atau sama dengan 13
+                        tahun, harga tiket 50.000.</span></label>
+                <label class="option-label"><input type="checkbox" name="q3" value="D"><span class="option-text">D.
+                        Aplikasi menampilkan tulisan "Selamat Datang" setiap kali dibuka.</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">4. Perhatikan studi kasus program penilaian berikut ini:</p>
+
+                <div class="app-block-control">
+                    <div class="app-block-gear">&#9881;</div>
+                    <span class="app-block-label">if</span>
+                    <div class="app-block-math">
+                        <span class="app-block-var">Skor</span> &ge; <span class="app-block-math">50</span>
+                    </div>
+                    <div class="app-block-inner">
+                        <span class="app-block-label">then</span>
+                        <div class="app-block-action">Print <span class="app-block-text">"CUKUP"</span></div>
+                    </div>
+                    <span class="app-block-label" style="display: block; margin-top: 10px;">else if</span>
+                    <div class="app-block-math">
+                        <span class="app-block-var">Skor</span> &ge; <span class="app-block-math">80</span>
+                    </div>
+                    <div class="app-block-inner">
+                        <span class="app-block-label">then</span>
+                        <div class="app-block-action">Print <span class="app-block-text">"HEBAT"</span></div>
+                    </div>
+                </div>
+
+                <p style="margin-bottom: 15px; line-height: 1.5;">Jika variabel <b>Skor</b> saat ini bernilai <b>90</b>,
+                    maka secara logika kondisi pertama (90 &ge; 50) dan kondisi kedua (90 &ge; 80) sebenarnya sama-sama
+                    memenuhi syarat atau bernilai BENAR (True). Berdasarkan aturan logika percabangan, bagaimana
+                    aplikasi menentukan aksi yang akan dijalankan?</p>
+
+                <label class="option-label"><input type="radio" name="q4" value="A"><span class="option-text">A.
+                        Aplikasi akan mencetak "CUKUP" dan "HEBAT" secara berurutan karena keduanya memenuhi
+                        syarat.</span></label>
+                <label class="option-label"><input type="radio" name="q4" value="B"><span class="option-text">B.
+                        Aplikasi akan mengalami error karena bingung ada lebih dari satu kondisi yang bernilai
+                        benar.</span></label>
+                <label class="option-label"><input type="radio" name="q4" value="C"><span class="option-text">C.
+                        Aplikasi hanya mencetak "CUKUP" karena selalu memeriksa kondisi dari paling
+                        atas terlebih dahulu, apabila ada kondisi yang bernilai benar maka mengabaikan sisanya
+                        (bawahnya).</span></label>
+                <label class="option-label"><input type="radio" name="q4" value="D"><span class="option-text">D.
+                        Aplikasi akan mendeteksi angka terbesar dan mencetak "HEBAT".</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">5. Dalam struktur IF-THEN-ELSE, bagian blok mana yang dijalankan apabila
+                    kondisi bernilai SALAH (False)?</p>
+                <input type="text" name="q5" class="text-input" placeholder="Tuliskan nama bagian blok tersebut...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">6. Saat menyusun banyak kondisi, kita menggunakan Else If. Bagaimana komputer
+                    membaca dan memeriksa susunan kondisi Else If tersebut?</p>
+                <label class="option-label"><input type="radio" name="q6" value="A"><span class="option-text">A.
+                        Diperiksa secara acak sesuai dengan nilai terbesar.</span></label>
+                <label class="option-label"><input type="radio" name="q6" value="B"><span class="option-text">B.
+                        Diperiksa secara berurutan dari atas ke bawah.</span></label>
+                <label class="option-label"><input type="radio" name="q6" value="C"><span class="option-text">C.
+                        Diperiksa dari bawah ke atas.</span></label>
+                <label class="option-label"><input type="radio" name="q6" value="D"><span class="option-text">D.
+                        Diperiksa bersamaan pada waktu yang sama.</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">7. Perhatikan operator perbandingan berikut. Manakah pernyataan yang benar?</p>
+                <label class="option-label"><input type="checkbox" name="q7" value="A"><span class="option-text">A.
+                        Simbol = berarti Lebih Besar.</span></label>
+                <label class="option-label"><input type="checkbox" name="q7" value="B"><span class="option-text">B.
+                        Simbol &ge; berarti Lebih Besar atau Sama Dengan.</span></label>
+                <label class="option-label"><input type="checkbox" name="q7" value="C"><span class="option-text">C.
+                        Simbol &ne; berarti Tidak Sama Dengan.</span></label>
+                <label class="option-label"><input type="checkbox" name="q7" value="D"><span class="option-text">D.
+                        Simbol &lt; berarti Lebih Kecil.</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">8. Tuliskan simbol operator yang digunakan apabila instruksi mensyaratkan
+                    "Nilai maksimal 100".</p>
+                <input type="text" name="q8" class="text-input" placeholder="Contoh: >, <, >=, <=">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">9. Perhatikan simulasi tampilan blok App Inventor di bawah ini:</p>
+                <div class="app-block-control">
+                    <div class="app-block-gear">&#9881;</div>
+                    <span class="app-block-label">if</span>
+                    <div class="app-block-math">
+                        <span class="app-block-var">nilai</span> &ge; <span class="app-block-math">85</span>
+                    </div>
+                    <div class="app-block-inner">
+                        <span class="app-block-label">then</span>
+                        <div class="app-block-action"></div>
+                    </div>
+                </div>
+                <p>Ikon apa yang harus diklik pada blok if di atas jika kita ingin menambahkan opsi "else if" atau
+                    "else"?</p>
+                <label class="option-label"><input type="radio" name="q9" value="A"><span class="option-text">A. Tanda
+                        panah</span></label>
+                <label class="option-label"><input type="radio" name="q9" value="B"><span class="option-text">B. Tulisan
+                        "then"</span></label>
+                <label class="option-label"><input type="radio" name="q9" value="C"><span class="option-text">C. Ikon
+                        gear (mutator)</span></label>
+                <label class="option-label"><input type="radio" name="q9" value="D"><span class="option-text">D. Blok
+                        matematika biru</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">10. Perhatikan susunan blok program mesin ATM berikut:</p>
+                <div class="app-block-control">
+                    <span class="app-block-label">if</span>
+                    <div class="app-block-math">
+                        <span class="app-block-var">Saldo</span> &ge; <span class="app-block-math">150000</span>
+                    </div>
+                    <div class="app-block-inner">
+                        <span class="app-block-label">then</span>
+                        <div class="app-block-action">Keluarkan Uang</div>
+                    </div>
+                    <span class="app-block-label" style="display: block; margin-top: 10px;">else</span>
+                    <div class="app-block-inner">
+                        <div class="app-block-action">Tolak Transaksi</div>
+                    </div>
+                </div>
+                <p>Jika nilai dari variabel Saldo saat ini adalah 100000, aksi apa yang akan dieksekusi oleh program?
+                </p>
+                <input type="text" name="q10" class="text-input" placeholder="Tuliskan aksi yang akan terjadi...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">11. Apa yang dimaksud dengan fungsi dari "ELSE" dalam struktur kondisi
+                    IF-THEN-ELSE IF-ELSE?</p>
+                <label class="option-label"><input type="radio" name="q11" value="A"><span class="option-text">A. Bagian
+                        yang menampung kondisi paling atas dan pertama kali dicek.</span></label>
+                <label class="option-label"><input type="radio" name="q11" value="B"><span class="option-text">B.
+                        Kategori blok logika yang tidak terpakai.</span></label>
+                <label class="option-label"><input type="radio" name="q11" value="C"><span class="option-text">C. Bagian
+                        di paling akhir yang menampung dan mengeksekusi sisa kemungkinan jika semua kondisi di atasnya
+                        tidak terpenuhi.</span></label>
+                <label class="option-label"><input type="radio" name="q11" value="D"><span class="option-text">D.
+                        Variabel yang telah dihapus dari memori penyimpanan.</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">12. Aturan penilaian ujian disusun dalam blok berikut:</p>
+                <div class="app-block-control">
+                    <div class="app-block-gear">&#9881;</div>
+                    <span class="app-block-label">if</span>
+                    <div class="app-block-math">
+                        <span class="app-block-var">Nilai</span> &ge; <span class="app-block-math">85</span>
+                    </div>
+                    <div class="app-block-inner">
+                        <span class="app-block-label">then</span>
+                        <div class="app-block-action">set Predikat to <span class="app-block-text">"SANGAT BAIK"</span>
+                        </div>
+                    </div>
+                    <span class="app-block-label" style="display: block; margin-top: 10px;">else if</span>
+                    <div class="app-block-math">
+                        <span class="app-block-var">Nilai</span> &ge; <span class="app-block-math">75</span>
+                    </div>
+                    <div class="app-block-inner">
+                        <span class="app-block-label">then</span>
+                        <div class="app-block-action">set Predikat to <span class="app-block-text">"LULUS"</span></div>
+                    </div>
+                    <span class="app-block-label" style="display: block; margin-top: 10px;">else</span>
+                    <div class="app-block-inner">
+                        <div class="app-block-action">set Predikat to <span class="app-block-text">"TIDAK LULUS"</span>
+                        </div>
+                    </div>
+                </div>
+                <p>Jika seorang murid mendapat nilai ujian 80, teks predikat apa yang akan disimpan oleh program?</p>
+                <label class="option-label"><input type="radio" name="q12" value="A"><span class="option-text">A. SANGAT
+                        BAIK</span></label>
+                <label class="option-label"><input type="radio" name="q12" value="B"><span class="option-text">B.
+                        LULUS</span></label>
+                <label class="option-label"><input type="radio" name="q12" value="C"><span class="option-text">C. TIDAK
+                        LULUS</span></label>
+                <label class="option-label"><input type="radio" name="q12" value="D"><span class="option-text">D.
+                        ERROR</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">13. Kategori blok apa di MIT App Inventor yang menyediakan alat untuk
+                    membandingkan dua buah angka (seperti =, >, <)?< /p>
+                        <input type="text" name="q13" class="text-input"
+                            placeholder="Tuliskan nama kategori blok tersebut...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">14. Terdapat sebuah program kasir sederhana dengan susunan blok sebagai
+                    berikut:</p>
+                <div class="app-block-control">
+                    <span class="app-block-label">if</span>
+                    <div class="app-block-math">
+                        <span class="app-block-var">Uang</span> &lt; <span class="app-block-var">Harga</span>
+                    </div>
+                    <div class="app-block-inner">
+                        <span class="app-block-label">then</span>
+                        <div class="app-block-action">Print <span class="app-block-text">"UANG KURANG"</span></div>
+                    </div>
+                    <span class="app-block-label" style="display: block; margin-top: 10px;">else</span>
+                    <div class="app-block-inner">
+                        <div class="app-block-action">Print <span class="app-block-text">"BELI"</span></div>
+                    </div>
+                </div>
+                <p>Apabila diketahui nilai Uang = 5000 dan Harga = 2000. Manakah pernyataan evaluasi dan hasil yang
+                    benar?</p>
+                <label class="option-label"><input type="radio" name="q14" value="A"><span class="option-text">A.
+                        Pengecekan bernilai TRUE, mencetak "UANG KURANG"</span></label>
+                <label class="option-label"><input type="radio" name="q14" value="B"><span class="option-text">B.
+                        Pengecekan bernilai FALSE, mencetak "BELI"</span></label>
+                <label class="option-label"><input type="radio" name="q14" value="C"><span class="option-text">C.
+                        Pengecekan bernilai TRUE, mencetak "BELI"</span></label>
+                <label class="option-label"><input type="radio" name="q14" value="D"><span class="option-text">D.
+                        Pengecekan bernilai FALSE, mencetak "UANG KURANG"</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">15. Pilih semua pernyataan yang benar terkait urutan pengecekan blok Else If!
+                </p>
+                <label class="option-label"><input type="checkbox" name="q15" value="A"><span class="option-text">A.
+                        Begitu menemukan satu kondisi yang TRUE, aplikasi menjalankan aksi di dalamnya dan langsung
+                        berhenti mengecek ke bawah.</span></label>
+                <label class="option-label"><input type="checkbox" name="q15" value="B"><span class="option-text">B.
+                        Kondisi sebaiknya disusun dari nilai yang paling besar atau paling spesifik terlebih
+                        dahulu.</span></label>
+                <label class="option-label"><input type="checkbox" name="q15" value="C"><span class="option-text">C.
+                        Else If akan tetap dijalankan meskipun kondisi IF yang di atasnya sudah bernilai
+                        TRUE.</span></label>
+                <label class="option-label"><input type="checkbox" name="q15" value="D"><span class="option-text">D.
+                        Kita dapat menambahkan Else If sebanyak yang kita butuhkan di dalam satu blok logika
+                        utama.</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">16. Kata "THEN" dalam sebuah blok percabangan memiliki arti apa secara
+                    fungsional dalam bahasa Indonesia?</p>
+                <input type="text" name="q16" class="text-input"
+                    placeholder="Tuliskan arti/fungsinya secara singkat...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">17. Perhatikan blok program sistem keamanan pintu di bawah ini:</p>
+                <div class="app-block-control">
+                    <span class="app-block-label">if</span>
+                    <div class="app-block-logic">
+                        <span class="app-block-var">InputPassword</span> = <span class="app-block-text">"Buka
+                            Pintu"</span>
+                    </div>
+                    <div class="app-block-inner">
+                        <span class="app-block-label">then</span>
+                        <div class="app-block-action">Pintu Terbuka</div>
+                    </div>
+                    <span class="app-block-label" style="display: block; margin-top: 10px;">else</span>
+                    <div class="app-block-inner">
+                        <div class="app-block-action">Alarm Berbunyi</div>
+                    </div>
+                </div>
+                <p>Jika pengunjung memasukkan kata sandi "buka pintu" (menggunakan huruf kecil semua), apa yang terjadi
+                    pada sistem jika program bersifat peka terhadap huruf besar-kecil (case sensitive)?</p>
+                <label class="option-label"><input type="radio" name="q17" value="A"><span class="option-text">A. Pintu
+                        Terbuka</span></label>
+                <label class="option-label"><input type="radio" name="q17" value="B"><span class="option-text">B. Pintu
+                        Terbuka setengah</span></label>
+                <label class="option-label"><input type="radio" name="q17" value="C"><span class="option-text">C. Mesin
+                        Error</span></label>
+                <label class="option-label"><input type="radio" name="q17" value="D"><span class="option-text">D. Alarm
+                        Berbunyi</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">18. Jika terdapat aturan program: IF Baterai &lt; 20% THEN Cetak "Low Battery".
+                    Jika saat ini baterai berada di angka tepat 20%, apa yang akan dilakukan program tersebut jika tidak
+                    memiliki blok Else tambahan?</p>
+                <label class="option-label"><input type="radio" name="q18" value="A"><span class="option-text">A.
+                        Mencetak "Low Battery"</span></label>
+                <label class="option-label"><input type="radio" name="q18" value="B"><span class="option-text">B.
+                        Menutup aplikasi secara paksa</span></label>
+                <label class="option-label"><input type="radio" name="q18" value="C"><span class="option-text">C. Tidak
+                        melakukan apa-apa atau melewatkan instruksi</span></label>
+                <label class="option-label"><input type="radio" name="q18" value="D"><span class="option-text">D.
+                        Mengisi daya otomatis</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">19. Centang bagian mana saja yang bisa ditambahkan ke dalam sebuah struktur
+                    kendali IF standar melalui fitur mutator di MIT App Inventor!</p>
+                <label class="option-label"><input type="checkbox" name="q19" value="A"><span class="option-text">A.
+                        Else</span></label>
+                <label class="option-label"><input type="checkbox" name="q19" value="B"><span class="option-text">B.
+                        Else If</span></label>
+                <label class="option-label"><input type="checkbox" name="q19" value="C"><span class="option-text">C.
+                        Variable Declaration</span></label>
+                <label class="option-label"><input type="checkbox" name="q19" value="D"><span class="option-text">D.
+                        Button Click Event</span></label>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">20. Untuk mendapatkan hasil TRUE dari dua nilai, kondisi perbandingan antara
+                    Nilai A dan Nilai B harus memenuhi syarat kebenaran operator matematika yang digunakan. Proses
+                    pengecekan ini biasa menghasilkan tipe nilai apa?</p>
+                <input type="text" name="q20" class="text-input"
+                    placeholder="Tuliskan nama tipe nilai logika tersebut...">
+            </div>
+
+            <button type="submit" class="btn-submit">Selesaikan Quiz</button>
+        </form>
+    </div>
+
+    <div class="walking-bunny"></div>
+    <div class="jumping-bunny"></div>
+
+    <script>
+        const bunnies = [
+            { element: document.querySelector('.walking-bunny'), isWalk: true },
+            { element: document.querySelector('.jumping-bunny'), isWalk: false }
+        ];
+
+        bunnies.forEach(bunny => {
+            let el = bunny.element;
+            let isWalk = bunny.isWalk;
+            let isDragging = false;
+            let isFalling = false;
+            let offsetX = 0;
+            let offsetY = 0;
+            let vy = 0;
+            let gravity = 0.6;
+            let animFrame;
+
+            el.addEventListener('mousedown', function (e) {
+                if (isFalling) return;
+                isDragging = true;
+                el.style.cursor = 'grabbing';
+
+                let rect = el.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+
+                if (isWalk) {
+                    el.style.animation = 'gantiKakiJalan 0.3s infinite';
+                } else {
+                    el.style.animation = 'gantiGambarLompat 1.2s infinite';
+                }
+
+                el.style.bottom = 'auto';
+                el.style.right = 'auto';
+                el.style.left = (e.clientX - offsetX) + 'px';
+                el.style.top = (e.clientY - offsetY) + 'px';
+
+                cancelAnimationFrame(animFrame);
+            });
+
+            document.addEventListener('mousemove', function (e) {
+                if (!isDragging) return;
+
+                let rect = el.getBoundingClientRect();
+                let newLeft = e.clientX - offsetX;
+                let newTop = e.clientY - offsetY;
+
+                let maxLeft = window.innerWidth - rect.width;
+                let maxTop = window.innerHeight - rect.height;
+
+                newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+                newTop = Math.max(0, Math.min(newTop, maxTop));
+
+                el.style.left = newLeft + 'px';
+                el.style.top = newTop + 'px';
+            });
+
+            document.addEventListener('mouseup', function () {
+                if (!isDragging) return;
+                isDragging = false;
+                el.style.cursor = 'grab';
+                isFalling = true;
+                vy = 0;
+                fall();
+            });
+
+            function fall() {
+                let rect = el.getBoundingClientRect();
+                let floor = window.innerHeight - rect.height;
+                vy += gravity;
+                let newTop = rect.top + vy;
+
+                if (newTop >= floor) {
+                    el.style.top = 'auto';
+                    el.style.bottom = '0px';
+                    isFalling = false;
+
+                    if (isWalk) {
+                        el.style.animation = 'patroliKanan 6s linear infinite, gantiKakiJalan 0.3s infinite';
+                    } else {
+                        el.style.animation = 'gerakLompat 1.2s cubic-bezier(0.28, 0.84, 0.42, 1) infinite, gantiGambarLompat 1.2s infinite';
+                    }
+                } else {
+                    el.style.top = newTop + 'px';
+                    animFrame = requestAnimationFrame(fall);
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
