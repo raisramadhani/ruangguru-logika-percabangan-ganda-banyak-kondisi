@@ -727,7 +727,9 @@
     <div class="jumping-bunny">
         <div class="chat-bubble" id="chat-jumping">Go Go Go!</div>
     </div>
-    <div class="flying-wingman"></div>
+    <div class="flying-wingman">
+        <div class="chat-bubble" id="chat-wingman">Let me go!</div>
+    </div>
 
     <script>
         const bunnies = [
@@ -846,12 +848,19 @@
         wingEl.style.left = currX + 'px';
         wingEl.style.top = currY + 'px';
 
+        const chatWingman = document.getElementById('chat-wingman');
+        let wingmanChatTimeout;
+
         wingEl.addEventListener('mousedown', function (e) {
             wIsDragging = true;
             wingEl.style.cursor = 'grabbing';
             let rect = wingEl.getBoundingClientRect();
             wOffsetX = e.clientX - rect.left;
             wOffsetY = e.clientY - rect.top;
+
+            // Munculkan chat saat di klik/drag
+            chatWingman.style.opacity = '1';
+            clearTimeout(wingmanChatTimeout);
         });
 
         document.addEventListener('mousemove', function (e) {
@@ -873,6 +882,11 @@
             if (wIsDragging) {
                 wIsDragging = false;
                 wingEl.style.cursor = 'grab';
+
+                // Hilangkan chat setelah mouse dilepas (dengan delay agar terbaca)
+                wingmanChatTimeout = setTimeout(() => {
+                    chatWingman.style.opacity = '0';
+                }, 1500); // Hilang 1.5 detik setelah dilepas
             }
         });
 
@@ -908,8 +922,11 @@
                 // Menyesuaikan hadap karakter bedasar arah horizontal (Mirror Horizontal)
                 if (vx > 0) {
                     wingEl.style.transform = 'scaleX(-1)';
+                    // Membalikkan kembali teks chat agar tidak ikut ter-mirror (kaca)
+                    chatWingman.style.transform = 'translateX(50%) scaleX(-1)';
                 } else {
                     wingEl.style.transform = 'scaleX(1)';
+                    chatWingman.style.transform = 'translateX(-50%) scaleX(1)';
                 }
             }
             requestAnimationFrame(flyNatural);
