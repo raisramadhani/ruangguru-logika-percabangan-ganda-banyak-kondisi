@@ -282,6 +282,94 @@
                 background-image: url('images/bunny2_walk2.png');
             }
         }
+
+        /* Wingman CSS */
+        .flying-wingman {
+            position: fixed;
+            width: 70px;
+            height: 70px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 100;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            top: 20%;
+            left: 20%;
+            animation: kepakSayap 0.4s infinite step-end;
+        }
+
+        @keyframes kepakSayap {
+            0% {
+                background-image: url('images/wingMan1.png');
+            }
+
+            20% {
+                background-image: url('images/wingMan2.png');
+            }
+
+            40% {
+                background-image: url('images/wingMan3.png');
+            }
+
+            60% {
+                background-image: url('images/wingMan4.png');
+            }
+
+            80% {
+                background-image: url('images/wingMan5.png');
+            }
+
+            100% {
+                background-image: url('images/wingMan1.png');
+            }
+        }
+
+        /* Chat Bubble CSS */
+        .chat-bubble {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: white;
+            border: 2px solid #ccc;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            white-space: nowrap;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            pointer-events: none;
+            margin-bottom: 10px;
+            z-index: 101;
+        }
+
+        .chat-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+        }
+
+        .chat-bubble::before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 9px;
+            border-style: solid;
+            border-color: #ccc transparent transparent transparent;
+            z-index: -1;
+        }
     </style>
 </head>
 
@@ -633,8 +721,13 @@
         </form>
     </div>
 
-    <div class="walking-bunny"></div>
-    <div class="jumping-bunny"></div>
+    <div class="walking-bunny">
+        <div class="chat-bubble" id="chat-walking">Hurry Up!</div>
+    </div>
+    <div class="jumping-bunny">
+        <div class="chat-bubble" id="chat-jumping">Go Go Go!</div>
+    </div>
+    <div class="flying-wingman"></div>
 
     <script>
         const bunnies = [
@@ -724,6 +817,104 @@
                 }
             }
         });
+
+        // Logika memunculkan Cloud Chat
+        const chatWalking = document.getElementById('chat-walking');
+        const chatJumping = document.getElementById('chat-jumping');
+
+        setInterval(() => {
+            chatWalking.style.opacity = '1';
+            setTimeout(() => chatWalking.style.opacity = '0', 3000); // Tampil 3 detik
+        }, 15000);
+
+        setInterval(() => {
+            chatJumping.style.opacity = '1';
+            setTimeout(() => chatJumping.style.opacity = '0', 3000); // Tampil 3 detik
+        }, 20000);
+
+        // Wingman Logic & Animasi Natural
+        const wingEl = document.querySelector('.flying-wingman');
+        let wIsDragging = false;
+        let wOffsetX = 0;
+        let wOffsetY = 0;
+
+        let currX = window.innerWidth * 0.2;
+        let currY = window.innerHeight * 0.2;
+        let flightAngle = Math.random() * Math.PI * 2;
+        let flightSpeed = 1.5; // Kecepatan terbang alami
+
+        wingEl.style.left = currX + 'px';
+        wingEl.style.top = currY + 'px';
+
+        wingEl.addEventListener('mousedown', function (e) {
+            wIsDragging = true;
+            wingEl.style.cursor = 'grabbing';
+            let rect = wingEl.getBoundingClientRect();
+            wOffsetX = e.clientX - rect.left;
+            wOffsetY = e.clientY - rect.top;
+        });
+
+        document.addEventListener('mousemove', function (e) {
+            if (!wIsDragging) return;
+            let maxLeft = window.innerWidth - 70;
+            let maxTop = window.innerHeight - 70;
+
+            currX = e.clientX - wOffsetX;
+            currY = e.clientY - wOffsetY;
+
+            currX = Math.max(0, Math.min(currX, maxLeft));
+            currY = Math.max(0, Math.min(currY, maxTop));
+
+            wingEl.style.left = currX + 'px';
+            wingEl.style.top = currY + 'px';
+        });
+
+        document.addEventListener('mouseup', function () {
+            if (wIsDragging) {
+                wIsDragging = false;
+                wingEl.style.cursor = 'grab';
+            }
+        });
+
+        function flyNatural() {
+            if (!wIsDragging) {
+                // Beri sedikit noise pada angle agar pergerakan terlihat tidak kaku mengambang
+                flightAngle += (Math.random() - 0.5) * 0.15;
+
+                let vx = Math.cos(flightAngle) * flightSpeed;
+                let vy = Math.sin(flightAngle) * flightSpeed;
+
+                currX += vx;
+                currY += vy;
+
+                let maxLeft = window.innerWidth - 70;
+                let maxTop = window.innerHeight - 70;
+
+                // Batasan Layar dengan efek memantul halus (berbalik arah)
+                if (currX <= 0 || currX >= maxLeft) {
+                    vx *= -1;
+                    currX = Math.max(0, Math.min(currX, maxLeft));
+                    flightAngle = Math.atan2(vy, vx);
+                }
+                if (currY <= 0 || currY >= maxTop) {
+                    vy *= -1;
+                    currY = Math.max(0, Math.min(currY, maxTop));
+                    flightAngle = Math.atan2(vy, vx);
+                }
+
+                wingEl.style.left = currX + 'px';
+                wingEl.style.top = currY + 'px';
+
+                // Menyesuaikan hadap karakter bedasar arah horizontal (Mirror Horizontal)
+                if (vx > 0) {
+                    wingEl.style.transform = 'scaleX(-1)';
+                } else {
+                    wingEl.style.transform = 'scaleX(1)';
+                }
+            }
+            requestAnimationFrame(flyNatural);
+        }
+        flyNatural();
     </script>
 </body>
 
